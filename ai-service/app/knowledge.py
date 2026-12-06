@@ -8,7 +8,6 @@ from urllib.parse import urlsplit
 
 import httpx
 from pydantic import Field
-from pypdf import PdfReader
 
 from .contracts import Contract
 from .providers import ProviderFailure
@@ -33,6 +32,8 @@ def extract(kind: str, raw: bytes) -> str:
     if kind == "pdf":
         if not raw.startswith(b"%PDF-"):
             raise ValueError("Invalid PDF")
+        from pypdf import PdfReader
+
         reader = PdfReader(io.BytesIO(raw))
         if reader.is_encrypted or len(reader.pages) > 40:
             raise ValueError("PDF must be unencrypted and at most 40 pages")

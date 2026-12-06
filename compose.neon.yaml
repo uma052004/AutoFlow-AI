@@ -1,0 +1,25 @@
+# Opt-in override for local integration with a separate Neon database.
+# Load .env first and .env.neon second. Use a separate Compose project and start
+# ai, backend and frontend explicitly.
+services:
+  backend:
+    ports: !override
+      - "127.0.0.1:8180:8080"
+    depends_on: !override
+      ai:
+        condition: service_healthy
+    environment:
+      DB_URL: ${NEON_JDBC_URL:?Set NEON_JDBC_URL in .env.neon}
+      DB_OWNER_USER: autoflow_owner
+      DB_OWNER_PASSWORD: ${NEON_DB_OWNER_PASSWORD:?Set NEON_DB_OWNER_PASSWORD in .env.neon}
+      DB_APP_USER: autoflow_app
+      DB_APP_PASSWORD: ${NEON_DB_APP_PASSWORD:?Set NEON_DB_APP_PASSWORD in .env.neon}
+      DEMO_PASSWORD: ""
+      ENABLE_SWAGGER: "false"
+  frontend:
+    ports: !override
+      - "127.0.0.1:5273:8080"
+  ai:
+    environment:
+      AI_PROVIDER: mock
+      AI_EMBEDDING_PROVIDER: mock

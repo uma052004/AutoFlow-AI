@@ -34,22 +34,30 @@ class WorkflowWorker {
     private final ObjectMapper mapper;
     private final String token;
     private final URI evaluate;
+    private final WorkerActivity.Poll activity;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
 
     WorkflowWorker(WorkflowStore store, KnowledgeService knowledge, ObjectMapper mapper, @Value("${autoflow.ai.token}") String token,
-                   @Value("${autoflow.ai.evaluate-url}") URI evaluate) {
+                   @Value("${autoflow.ai.evaluate-url}") URI evaluate, WorkerActivity activity) {
         this.store = store;
         this.knowledge = knowledge;
         this.mapper = mapper;
         this.token = token;
         this.evaluate = evaluate;
+        this.activity = activity.newPoll();
     }
 
     @Scheduled(fixedDelay = 1000)
     void poll() {
-        if (token.length() < 32) return;
+        if (token.length() < 32 || !activity.due()) return;
         var claim = store.claim();
-        claim.ifPresent(this::process);
+        claim.ifPresent(lease -> {
+            try {
+                process(lease);
+            } finally {
+                activity.worked();
+            }
+        });
     }
 
     private void process(Lease lease) {

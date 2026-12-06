@@ -1,4 +1,5 @@
 import hmac
+import logging
 import os
 
 import httpx
@@ -14,6 +15,7 @@ from .knowledge import Query, Source, embed, index
 
 app = FastAPI(title="AutoFlow AI internal service", version="0.1.0")
 provider = MockProvider()
+log = logging.getLogger(__name__)
 
 
 class Sample(BaseModel):
@@ -69,7 +71,10 @@ def evaluate(request: Evaluation, x_autoflow_token: str = Header(default="")) ->
         raise HTTPException(403, detail={"code": "SERVICE_AUTH_REQUIRED"})
     callback = os.getenv("AI_CALLBACK_URL", "http://backend:8080/internal/v1/workflow-progress")
     try:
-        with httpx.Client(timeout=3, headers={"X-AutoFlow-Token": token}, follow_redirects=False) as client:
+        timeout = float(os.getenv("AI_PROGRESS_TIMEOUT_SECONDS", "3"))
+        if not 1 <= timeout <= 10:
+            raise ValueError("Invalid progress timeout")
+        with httpx.Client(timeout=timeout, headers={"X-AutoFlow-Token": token}, follow_redirects=False) as client:
             def report(event: Progress) -> None:
                 try:
                     response = client.post(callback, json={
@@ -77,7 +82,11 @@ def evaluate(request: Evaluation, x_autoflow_token: str = Header(default="")) ->
                         "lease": str(request.lease), "attempt": request.attempt, **event.model_dump(mode="json"),
                     })
                     response.raise_for_status()
-                except httpx.HTTPError:
+                except httpx.HTTPStatusError as error:
+                    log.warning("Workflow progress callback returned HTTP %d", error.response.status_code)
+                    raise ProviderFailure("PROGRESS_UNAVAILABLE", True) from None
+                except httpx.RequestError as error:
+                    log.warning("Workflow progress callback failed: %s", type(error).__name__)
                     raise ProviderFailure("PROGRESS_UNAVAILABLE", True) from None
 
             return run_workflow(request, configured_provider(), report)

@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import ai.autoflow.workflow.WorkflowContracts.Evaluation;
 import ai.autoflow.workflow.WorkflowContracts.Policy;
+import ai.autoflow.workflow.WorkerActivity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -19,10 +20,11 @@ public class KnowledgeService {
     private final KnowledgeClient client;
     private final int top;
     private final double threshold;
+    private final WorkerActivity.Poll activity;
 
     KnowledgeService(KnowledgeStore store, KnowledgeClient client,
                      @Value("${autoflow.knowledge.top-k}") int top,
-                     @Value("${autoflow.knowledge.threshold}") double threshold) {
+                     @Value("${autoflow.knowledge.threshold}") double threshold, WorkerActivity activity) {
         this.store=store;
         this.client=client;
         if (top<1 || top>3 || !Double.isFinite(threshold) || threshold<0.1 || threshold>1) {
@@ -30,12 +32,15 @@ public class KnowledgeService {
         }
         this.top=top;
         this.threshold=threshold;
+        this.activity=activity.newPoll();
     }
 
     @Scheduled(fixedDelay=1200)
     void poll() {
+        if (!activity.due()) return;
         var claim=store.claim();
         if (claim.isEmpty()) return;
+        activity.worked();
         var lease=claim.get();
         var job=store.read(lease);
         if (job==null) return;
