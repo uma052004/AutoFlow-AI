@@ -1,0 +1,23 @@
+.settings { display: grid; gap: 14px; min-width: 0; }
+.settings-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.settings-panel { display: grid; gap: 14px; padding: clamp(13px, 2vw, 21px); }
+.settings-panel header p { margin-top: 4px; }
+.settings-panel p, .settings-form, .settings-identity { font-size: .88rem; }
+.settings-form, .settings-identity { display: grid; gap: 10px; }
+.settings-identity div { display: grid; gap: 2px; }
+.settings-identity dt, .settings-form small, .settings-editor summary span { color: var(--ws-muted); }
+.settings-identity dd { margin: 0; overflow-wrap: anywhere; }
+.settings-form label { display: grid; gap: 4px; max-width: 420px; }
+.settings-form input:not([type="checkbox"]) { width: 100%; min-width: 0; }
+.settings-form .settings-check, .settings-roles label { display: flex; align-items: center; gap: 7px; }
+.settings-roles { display: flex; flex-wrap: wrap; gap: 8px 15px; border: 1px solid var(--ws-line); border-radius: 8px; padding: 8px 10px; }
+.settings-roles legend { padding-inline: 5px; }
+.settings-editor { border: 1px solid var(--ws-line); border-radius: 8px; min-width: 0; }
+.settings-editor summary { padding: 10px 12px; cursor: pointer; overflow-wrap: anywhere; }
+.settings-editor summary span { display: inline-block; margin-inline-start: 8px; font-size: .82rem; }
+.settings-editor[open] summary { border-bottom: 1px solid var(--ws-line); }
+.settings-editor form { padding: 12px; }
+.settings-records { display: grid; gap: 8px; min-width: 0; }
+.settings-pager { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .83rem; }
+.settings-pager [aria-disabled="true"] { opacity: .55; }
+@media (max-width: 730px) { .settings-top { grid-template-columns: minmax(0, 1fr); } }

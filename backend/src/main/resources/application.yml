@@ -1,0 +1,53 @@
+spring:
+  task:
+    scheduling:
+      pool:
+        size: 2
+  servlet:
+    multipart:
+      max-file-size: 2000000B
+      max-request-size: 2100000B
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_APP_USER:autoflow_app}
+    password: ${DB_APP_PASSWORD}
+  flyway:
+    url: ${DB_URL}
+    user: ${DB_OWNER_USER:autoflow_owner}
+    password: ${DB_OWNER_PASSWORD}
+  mvc:
+    problemdetails:
+      enabled: true
+server:
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+springdoc:
+  api-docs:
+    enabled: ${ENABLE_SWAGGER:false}
+  swagger-ui:
+    enabled: ${ENABLE_SWAGGER:false}
+autoflow:
+  demo-password: ${DEMO_PASSWORD:}
+  ai:
+    token: ${AI_INTERNAL_TOKEN:}
+    evaluate-url: ${AI_EVALUATE_URL:http://ai:8000/internal/v1/runs/evaluate}
+  knowledge:
+    top-k: ${KNOWLEDGE_TOP_K:3}
+    threshold: ${KNOWLEDGE_THRESHOLD:0.27}

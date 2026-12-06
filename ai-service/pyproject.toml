@@ -1,0 +1,11 @@
+[project]
+name = "autoflow-ai-service"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["fastapi==0.165.0", "pydantic==2.14.4", "uvicorn==0.49.0", "httpx==0.28.1", "langgraph==1.2.24", "pypdf==7.2.0"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

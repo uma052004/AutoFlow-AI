@@ -1,0 +1,65 @@
+.analytics { display: grid; gap: 14px; min-width: 0; }
+.analytics p { font-size: .86rem; }
+.analytics-filter-fields { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
+.analytics-filter-fields label { display: grid; gap: 4px; min-width: 0; font-size: .82rem; color: var(--ws-muted); }
+.analytics-filter-fields input { max-width: 100%; min-height: 38px; }
+.analytics-period { padding-inline: 2px; }
+.analytics-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr)); gap: 12px; }
+.analytics-kpi { min-height: 112px; border-top: 3px solid #c3b1ef; }
+.analytics-kpi strong { color: var(--ws-ink); overflow-wrap: anywhere; }
+.analytics-kpi p { line-height: 1.3; }
+.analytics-intake, .analytics-operations { display: grid; gap: 14px; }
+.analytics-intake { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.analytics-operations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.analytics-stack { display: grid; gap: 14px; }
+.analytics-card { padding: clamp(13px, 2vw, 20px); }
+.analytics-card h3 { font-size: .86rem; margin-top: 10px; }
+.analytics-card h2 + p { margin-top: 4px; }
+.analytics-trend { background: linear-gradient(#faf8ff 0, #fff 52%); }
+.analytics-trend-readout { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 14px 0 9px; font-size: .86rem; }
+.analytics-trend-readout strong { padding: 3px 8px; color: #422c9e; background: #eee7ff; border-radius: 6px; }
+.analytics-bars {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(24px, 1fr);
+  overflow-x: auto; overscroll-behavior-inline: contain; min-width: 0;
+  border-bottom: 1px solid var(--ws-line); min-height: 165px; list-style: none; padding: 0;
+  background: repeating-linear-gradient(to top, #eeeaf7 0, #eeeaf7 1px, transparent 1px, transparent 40px);
+}
+.analytics-bars li { min-width: 0; }
+.analytics-bars button {
+  height: 160px; width: 100%; display: flex; align-items: end; justify-content: center;
+  border: 0; background: transparent; cursor: pointer; padding: 3px;
+}
+.analytics-bars button span { width: min(85%, 26px); background: #ac96e9; border-radius: 4px 4px 0 0; }
+.analytics-bars button[aria-pressed="true"] span { background: #5837bc; }
+.analytics-bars button:focus-visible { outline-offset: -3px; }
+.analytics-chart-axis, .analytics-chart-pages { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.analytics-chart-axis { font-size: .76rem; color: var(--ws-muted); }
+.analytics-chart-pages button[aria-disabled="true"] { opacity: .55; }
+.analytics-chart-table { border-top: 1px solid var(--ws-line); margin-top: 14px; padding-top: 9px; }
+.analytics-chart-table summary { cursor: pointer; font-size: .88rem; font-weight: 650; }
+.analytics-daily-scroll { overflow: auto; max-height: 240px; margin-top: 8px; }
+.analytics-daily-scroll .ws-table { min-width: 0; }
+.analytics-daily-scroll .ws-table tbody th { background: white; font-weight: 500; border-top: 1px solid var(--ws-line); }
+.analytics-breakdown-table { width: 100%; text-align: left; font-size: .82rem; margin-top: 6px; }
+.analytics-breakdown-table th { font-weight: 550; padding: 5px 0; }
+.analytics-breakdown-table td { padding-inline-start: 10px; text-align: right; }
+.analytics-breakdown-table .ws-progress i { background: #8062d4; }
+.analytics-no-data { margin-top: 8px; }
+.analytics-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 10px; margin-top: 12px; }
+.analytics-facts > div { padding: 9px; border-radius: 8px; background: #f6f3fd; }
+.analytics-facts dt { color: var(--ws-muted); font-size: .78rem; }
+.analytics-facts dd { margin: 3px 0 0; font-weight: 650; }
+.analytics-facts dd small { display: block; font-weight: 400; font-size: .73rem; }
+.analytics-approval-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.analytics-agent-scroll .ws-table tbody th { background: #fff; border-top: 1px solid var(--ws-line); }
+.analytics-agent-scroll:focus-visible { outline-offset: -2px; }
+
+@media (max-width: 950px) {
+  .analytics-intake, .analytics-operations { grid-template-columns: minmax(0, 1fr); }
+  .analytics-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 530px) {
+  .analytics-stack { grid-template-columns: minmax(0, 1fr); }
+  .analytics-filter-fields { width: 100%; }
+  .analytics-filter-fields label { flex: 1 1 120px; }
+}

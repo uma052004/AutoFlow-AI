@@ -1,0 +1,103 @@
+name: autoflow-production
+services:
+  ingress:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set the deployment hostname}
+      TLS_IDENTITY: ${TLS_IDENTITY:?Set the ACME contact email}
+    ports:
+      - "${EDGE_BIND_IP:-0.0.0.0}:${EDGE_HTTP_PORT:-80}:80"
+      - "${EDGE_BIND_IP:-0.0.0.0}:${EDGE_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./infra/production/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on:
+      frontend: {condition: service_healthy}
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    volumes:
+      - ./infra/production/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [edge, application]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    networks: [application, database]
+    depends_on:
+      db: {condition: service_healthy}
+      ai: {condition: service_healthy}
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/autoflow
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?Set the migration role secret}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set the application role secret}
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?Set the shared internal token}
+      DEMO_PASSWORD: ""
+      SESSION_COOKIE_SECURE: "true"
+      ENABLE_SWAGGER: "false"
+      SPRING_WEB_ERROR_INCLUDE_MESSAGE: never
+      SPRING_WEB_ERROR_INCLUDE_STACKTRACE: never
+      SPRING_WEB_ERROR_INCLUDE_BINDING_ERRORS: never
+      SPRING_WEB_ERROR_INCLUDE_EXCEPTION: "false"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "8"
+      JAVA_TOOL_OPTIONS: "-Xmx768m"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+  ai:
+    build: ./ai-service
+    restart: unless-stopped
+    networks: [application, provider_egress]
+    environment:
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?Set the shared internal token}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_EMBEDDING_PROVIDER: mock
+      AI_LLM_ENDPOINT: ${AI_LLM_ENDPOINT:-}
+      AI_LLM_MODEL: ${AI_LLM_MODEL:-}
+      AI_LLM_API_KEY: ${AI_LLM_API_KEY:-}
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+  db:
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    restart: unless-stopped
+    networks: [database]
+    environment:
+      POSTGRES_DB: autoflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the PostgreSQL operator secret}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?Set the migration role secret}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set the application role secret}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./infra/database/init.sh:/docker-entrypoint-initdb.d/01-autoflow.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d autoflow"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+networks:
+  edge:
+  application:
+    internal: true
+  database:
+    internal: true
+  provider_egress:
+volumes:
+  database:
+  caddy_data:
+  caddy_config:
