@@ -34,7 +34,7 @@ Java 25 and the Maven Wrapper build the Spring service. The frontend uses Node.j
 | Activity Logs | Inspect audit details, search and export CSV |
 | Settings | Manage permitted workspace settings, memberships, departments and personal timezone |
 
-See the [two-minute walkthrough and screenshot instructions](docs/PORTFOLIO_DEMO.md). The [production runbook](docs/DEPLOYMENT_RUNBOOK.md) covers HTTPS, backups and credential handling.
+See the [customer enquiry workflow guide](docs/WORKFLOW_GUIDE.md). The [production runbook](docs/DEPLOYMENT_RUNBOOK.md) covers HTTPS, backups and credential handling.
 
 ## Start locally in PowerShell
 
@@ -80,7 +80,7 @@ The AI and database services are available within the Compose network. Existing 
 
 The mock selects Billing and suggests High priority. A complete policy-backed result moves to Awaiting approval and creates a pending review. Missing details or suspicious instructions go to manual triage.
 
-The default provider is `mock`, with deterministic agents and zero paid calls. With separate approval for data transfer and costs, set `AI_PROVIDER=llm`, `AI_LLM_ENDPOINT` to the HTTPS chat-completions endpoint, `AI_LLM_MODEL` and `AI_LLM_API_KEY` in the ignored `.env`. Remove any PowerShell `AI_PROVIDER` override before enabling it. The adapter uses the configured provider only for drafting from structured facts and policy excerpts. Customer name and email stay local, while invoice references and amounts can be included in the outbound facts. The interface labels the provider and every draft requires human review.
+The default provider is `mock`, with deterministic agents and zero paid calls. To enable hosted drafting in an environment configured for external data processing, set `AI_PROVIDER=llm`, `AI_LLM_ENDPOINT` to the HTTPS chat-completions endpoint, `AI_LLM_MODEL` and `AI_LLM_API_KEY` in the ignored `.env`. Remove any PowerShell `AI_PROVIDER` override before enabling it. The adapter uses the configured provider only for drafting from structured facts and policy excerpts. Customer name and email stay local, while invoice references and amounts can be included in the outbound facts. The interface labels the provider and every draft requires human review.
 
 ```powershell
 pwsh -NoProfile -File .\scripts\Test-AiWorkflow.ps1
@@ -142,7 +142,7 @@ pwsh -NoProfile -File .\scripts\Test-Approvals.ps1
 
 ## Rotate exposed local credentials
 
-Use the approved maintenance procedure to back up the database, rotate the actual PostgreSQL role passwords, update the ignored environment file and recreate the affected services with the existing volume. [Credential rotation runbook](docs/DEPLOYMENT_RUNBOOK.md#local-credential-rotation)
+Use the maintenance procedure to back up the database, rotate the actual PostgreSQL role passwords, update the ignored environment file and recreate the affected services with the existing volume. [Credential rotation runbook](docs/DEPLOYMENT_RUNBOOK.md#local-credential-rotation)
 
 ## Native verification
 
@@ -169,8 +169,8 @@ Pop-Location
 
 ## Design documents
 
-- [Portfolio guide, live provider setup and deployment checklist](docs/PORTFOLIO_READINESS.md)
-- [Architecture diagram, résumé description and two-minute demonstration](docs/PORTFOLIO_DEMO.md)
+- [Operations guide, provider configuration and release checks](docs/OPERATIONS_GUIDE.md)
+- [Workflow guide and technical architecture](docs/WORKFLOW_GUIDE.md)
 - [Production Compose and credential rotation runbook](docs/DEPLOYMENT_RUNBOOK.md)
 
 | Document | Scope |
@@ -182,8 +182,8 @@ Pop-Location
 | [AI agent design](docs/AI_AGENT_DESIGN.md) | LangGraph nodes, evidence, mock provider and fallback behavior |
 | [Development roadmap](docs/DEVELOPMENT_ROADMAP.md) | Implementation order, verification gates and risks |
 
-## Interview walkthrough
+## Workflow behavior and limitations
 
-Classification, extraction and routing use deterministic rules in both drafting modes. The demo uses simulated local embeddings for reproducible retrieval. Live mode sends structured facts and retrieved evidence to Groq when drafting. The [portfolio walkthrough](docs/PORTFOLIO_DEMO.md) explains how to demonstrate each component and verify the provider badge.
+Classification, extraction and routing use deterministic rules in both drafting modes. The demo uses simulated local embeddings for reproducible retrieval. Live mode sends structured facts and retrieved evidence to Groq when drafting. The [workflow guide](docs/WORKFLOW_GUIDE.md) describes each step and its provider label.
 
-Current limitations include no enquiry deletion, public registration, password reset, reports export, external message delivery or refund execution. Uploaded PDFs require selectable text and simulated embeddings have limited paraphrase recall. The verified live demo covers one synthetic Billing scenario. See the [portfolio readiness guide](docs/PORTFOLIO_READINESS.md) for the release gates.
+Current limitations include no enquiry deletion, public registration, password reset, reports export, external message delivery or refund execution. Uploaded PDFs require selectable text and simulated embeddings have limited paraphrase recall. The verified live demo covers one synthetic Billing scenario. See the [operations guide](docs/OPERATIONS_GUIDE.md) for the release gates.

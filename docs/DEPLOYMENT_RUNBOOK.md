@@ -2,7 +2,7 @@
 
 ## Local credential rotation
 
-Treat the previously exposed PostgreSQL passwords, demo password and shared AI token as compromised. The steps below require the owner's approval and a maintenance window. They interrupt local sessions and temporarily stop workflow processing.
+Treat exposed PostgreSQL passwords, demo passwords and shared AI tokens as compromised. Perform rotation during a maintenance window. They interrupt local sessions and temporarily stop workflow processing.
 
 1. Keep the current Docker volume. Record service health and create an encrypted logical backup. Verify a restore on separate storage before rotating. Use the backup commands below with the base `docker compose` configuration for the local stack.
 2. Generate distinct replacement credentials in a password manager for PostgreSQL `postgres`, `autoflow_owner` and `autoflow_app`, the demo password, and the shared AI token. Generate at least 32 random bytes for the token. Keep the replacements out of shell history and chat. Store the PostgreSQL credentials and token as single-line values. A hexadecimal encoding avoids Compose interpolation and quoting issues.
@@ -20,11 +20,11 @@ Treat the previously exposed PostgreSQL passwords, demo password and shared AI t
 6. Run `docker compose up -d --force-recreate --wait db ai backend`. The new backend invalidates its previous in-memory sessions. Check all four services and run `pwsh -NoProfile -File scripts/Test-LocalStack.ps1`. Verify the new demo login and the existing live run from the workspace. To test AI service authentication after rotation without inference, use a synthetic request that the workflow skips for instruction injection or run the workflow suite in an explicitly selected simulated environment. Revoke the prior Groq key in the provider dashboard only if it was exposed or rotation has been approved.
 7. If any service fails, keep writes paused while correcting the secret mismatch. Verify the role in PostgreSQL and the matching secret source. If a second reset is required, generate a fresh value. Keep logs restricted and record only health, exit statuses, and secret names.
 
-## Deploy the production Compose profile after approval
+## Deploy the production Compose profile
 
 Start with a single Linux VM with 2 vCPU and 4 GiB RAM. This is an initial sizing estimate. Build on a larger machine if the Java or frontend build exhausts memory, and measure peak memory, database growth and request latency before committing to a host size.
 
-1. Obtain approval for the host and domain. Install supported Docker Engine and Compose on the approved host. Restrict SSH to the operator network. Point the domain's DNS at the VM and allow inbound TCP 80 and 443 for the HTTPS edge. Leave application and database ports closed. Copy only reviewed project source and dependency locks to the host. Exclude developer data, credentials, backups and generated artifacts.
+1. Select a host and domain. Install supported Docker Engine and Compose on the host. Restrict SSH to the operator network. Point the domain's DNS at the VM and allow inbound TCP 80 and 443 for the HTTPS edge. Leave application and database ports closed. Copy only reviewed project source and dependency locks to the host. Exclude developer data, credentials, backups and generated artifacts.
 2. Copy `.env.production.example` to `.env.production` in the release directory. On Linux, run `chmod 600 .env.production`. Use distinct production secrets, set the public DNS name in `APP_DOMAIN` and the ACME contact email in `TLS_IDENTITY`. Compose already sets secure cookie flags and disables public Swagger and demo provisioning. Keep the provider in simulated mode for the first deployment. A hosted drafting key belongs in a restricted secret store or an operator-only environment file. Access to Docker is equivalent to host administrative access, including access to injected container environment values.
 3. From the release directory, validate and start the stack:
 
@@ -56,7 +56,7 @@ Start with a single Linux VM with 2 vCPU and 4 GiB RAM. This is an initial sizin
    ```
 
 5. Check certificate validity, the HTTP redirect, Secure/HttpOnly/SameSite=Lax cookies, CSRF enforcement, authorization and a complete synthetic workflow. From outside the host, verify that Swagger, Actuator and the internal callback are inaccessible. Review the error telemetry and configure certificate expiration, disk capacity, readiness and backup alerts.
-6. If live drafting is later approved for the deployment, use a separate capped or Free-plan provider project and only synthetic evidence for demonstrations. Configure `AI_PROVIDER=llm`, `AI_LLM_ENDPOINT`, `AI_LLM_MODEL`, and `AI_LLM_API_KEY`. Recreate the AI service with `docker compose --env-file .env.production -f compose.production.yaml up -d --no-deps --force-recreate --wait ai` and verify one workflow. The app keeps embeddings local. Restrict VM outbound traffic to approved destinations if required by the hosting policy.
+6. If live drafting is enabled for the deployment, use a separate capped or Free-plan provider project and only synthetic evidence for demonstrations. Configure `AI_PROVIDER=llm`, `AI_LLM_ENDPOINT`, `AI_LLM_MODEL`, and `AI_LLM_API_KEY`. Recreate the AI service with `docker compose --env-file .env.production -f compose.production.yaml up -d --no-deps --force-recreate --wait ai` and verify one workflow. The app keeps embeddings local. Restrict VM outbound traffic to approved destinations if required by the hosting policy.
 
 ## Exposure and usage limits
 
@@ -106,6 +106,6 @@ pwsh -NoProfile -File scripts/Test-ProductionProfile.ps1
 docker compose @smokeArgs stop
 ```
 
-The smoke script skips certificate trust validation only for the local Caddy CA. Public DNS, ACME issuance and renewal need verification on the approved host. Stopping the smoke stack retains its isolated volume.
+The smoke script skips certificate trust validation only for the local Caddy CA. Public DNS, ACME issuance and renewal need verification on the target host. Stopping the smoke stack retains its isolated volume.
 
 The local rehearsal passed all 15 smoke assertions. A separate connection verified the local CA chain and hostname. A logical dump restored into a fresh staging database with eight successful Flyway migrations, pgvector and forced enquiry row-level security. A near-idle snapshot showed about 400 MiB across the five containers. Build memory, peak workload and disk growth still need measurement on the target host.

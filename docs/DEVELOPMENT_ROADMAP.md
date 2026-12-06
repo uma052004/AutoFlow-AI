@@ -10,7 +10,7 @@ Each phase ends with a demonstrated outcome and verification evidence. Phase 1 e
 | 4. Intelligence | Durable LangGraph runs, six agents, lexical retrieval over seeded tenant policies, mock mode and an opt-in drafting adapter | Zero paid calls in local verification. Test billing, other enquiry types, missing data, injection, tenant isolation and retry limits. |
 | 5. Knowledge Base and RAG | PDF, TXT and Markdown indexing, tenant-scoped pgvector retrieval, knowledge management and workflow citations | Verify file handling, document lifecycle, isolation, retrieval and existing workflow behavior. |
 | 6. Human review | Approval queue, versioned drafts, review decisions, comments, audit trail and policy-grounded guidance | Test two-tenant role enforcement, immutable draft history, enquiry status and concurrent decisions. |
-| 7. Delivery, analytics, reuse and hardening | Delivery queue and local mail sink, analytics, template administration, accessibility and performance baselines, backup and restore | Delivery requires owner approval and a verified exact draft decision. Reuse, audit and totals reconcile with fixtures. |
+| 7. Delivery, analytics, reuse and hardening | Delivery queue and local mail sink, analytics, template administration, accessibility and performance baselines, backup and restore | Delivery remains planned and must enforce approval of the exact draft. Reuse, audit and totals reconcile with fixtures. |
 
 ## Phase 2 sequence after approval
 

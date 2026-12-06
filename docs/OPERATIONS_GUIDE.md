@@ -1,4 +1,4 @@
-# AutoFlow AI portfolio and deployment guide
+# AutoFlow AI operations guide
 
 ## What to demonstrate
 
@@ -18,7 +18,7 @@ The React/Vite client calls Spring through a same-origin Nginx proxy. Spring own
 ## Provider modes
 
 - `AI_PROVIDER=mock` uses deterministic suggested replies in the full workflow. `AI_PROVIDER=llm` selects the generic HTTPS OpenAI-compatible chat completions adapter. The adapter expects bearer authentication, JSON object mode, and a validated draft containing subject, body and citation IDs. There are no vendor-specific drafting adapters.
-- Classification, extraction, and routing use application rules in both modes. They operate on real enquiry inputs and do not call a model. Spring performs tenant-scoped retrieval and passes evidence to the workflow. The external drafting provider receives structured facts and excerpts. The raw enquiry and direct customer name and email fields are excluded, but derived facts and policy excerpts can still contain sensitive content. Use synthetic inputs and documents for a portfolio run.
+- Classification, extraction, and routing use application rules in both modes. They operate on real enquiry inputs and do not call a model. Spring performs tenant-scoped retrieval and passes evidence to the workflow. The external drafting provider receives structured facts and excerpts. The raw enquiry and direct customer name and email fields are excluded, but derived facts and policy excerpts can still contain sensitive content. Use synthetic inputs and documents for local verification.
 - `AI_EMBEDDING_PROVIDER=mock` uses deterministic local vectors with the existing retrieval pipeline. Optional hosted embeddings use a separate OpenAI-compatible request with `AI_EMBEDDING_PROVIDER=remote`, `AI_EMBEDDING_ENDPOINT`, `AI_EMBEDDING_MODEL`, and `AI_EMBEDDING_API_KEY`. The endpoint must accept the requested 384 dimensions and return valid vectors. Reindex a synthetic corpus in the selected profile before comparing retrieval results. Keep local embeddings for the first live drafting run.
 - Successful live drafts are labeled **AI-generated draft**. Simulated workflow results are labeled **Simulated recommendations**. A run that skips drafting produces no live draft. Switching back to simulated mode is explicit. A failed live request is surfaced as a failure.
 
@@ -36,7 +36,7 @@ AI_LLM_API_KEY=<your Groq project key>
 AI_EMBEDDING_PROVIDER=mock
 ```
 
-Once you authorize the outbound test, recreate only the AI service with fresh environment settings. PowerShell environment overrides can take precedence over `.env`.
+After configuring the hosted provider, recreate only the AI service with fresh environment settings. PowerShell environment overrides can take precedence over `.env`.
 
 ```powershell
 Remove-Item Env:AI_PROVIDER,Env:AI_EMBEDDING_PROVIDER -ErrorAction SilentlyContinue
@@ -55,7 +55,7 @@ The controlled Groq verification completed one synthetic Billing enquiry in one 
 
 ## Priority behavior
 
-The enquiry create form submits the assigned priority and Spring stores it on the enquiry. LangGraph separately computes a suggested priority and Spring stores that suggestion in the workflow result. Workflow completion updates enquiry category and status. Assigned priority remains as entered. The browser checkpoint confirmed a High recommendation and Normal assignment. The detail view calls these **Suggested priority** and **Assigned priority**. Automatically applying a recommendation would be a separate business rule requiring approval and audit semantics.
+The enquiry create form submits the assigned priority and Spring stores it on the enquiry. LangGraph separately computes a suggested priority and Spring stores that suggestion in the workflow result. Workflow completion updates enquiry category and status. Assigned priority remains as entered. The browser checkpoint confirmed a High recommendation and Normal assignment. The detail view calls these **Suggested priority** and **Assigned priority**. Automatically applying a recommendation would be a separate business rule that would need explicit assignment and audit semantics.
 
 ## Production release gates
 
@@ -66,7 +66,7 @@ The enquiry create form submits the assigned priority and Spring stores it on th
 | Images and networking | The separate production manifest exposes only Caddy, keeps private services on dedicated networks, and sets restart policies. Verify release image digests, host resource usage and public certificate issuance on the approved host. |
 | Secrets and demo identities | Supply credentials through the deployment platform, with independent database, service-token, and provider credentials. Verify `.env` exclusions and log redaction. Keep synthetic demos separate from production. The base Compose file requires `DEMO_PASSWORD`; a production manifest must omit demo seeding. An empty password skips startup seeding but leaves any demo users already in that database. |
 | Database and migrations | Keep PostgreSQL/private connectivity and least-privileged application roles with RLS. For remote PostgreSQL use verified TLS and check `vector` availability. Rehearse V1–V8 on staging and a restored backup, preserving owner/runtime grants. Plan how Flyway receives migration privileges without granting ownership to the runtime role. Confirm restore before release. |
-| Health and errors | Monitor the UI, backend readiness, DB connectivity, job lag, and AI liveness independently. AI readiness currently reports process health. Verify provider usability with an authorized synthetic workflow. Preserve safe client errors, correlation IDs, and redacted logs. |
+| Health and errors | Monitor the UI, backend readiness, DB connectivity, job lag, and AI liveness independently. AI readiness currently reports process health. Verify provider usability with a synthetic workflow. Preserve safe client errors, correlation IDs, and redacted logs. |
 | Rate and cost controls | The current login limiter is process-local. Apply ingress limits and add shared enforcement before scaling. Review per-tenant run quotas and monitoring, use provider project limits, and verify bounded retries for 429 and outages. The app does not enforce a tenant spend budget. |
 
 ## Hosting comparison
@@ -78,9 +78,9 @@ Prices are planning estimates as of 6 December 2026. Confirm region, taxes, IPv4
 | Hetzner Cloud CX23 in Germany or Finland | About €5.49 before VAT and IPv4. 2 shared vCPU, 4 GB RAM and 40 GB disk. | Existing Compose uses PostgreSQL 17 with pgvector, a named volume and Caddy HTTPS. Arrange off-host backups. | Lowest-cost direct fit among the paid VM options reviewed. No application sleep on a running VM. Manage OS updates, certificates and backups. [Plan specs](https://www.hetzner.com/cloud/cost-optimized/) · [Price change](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/) |
 | DigitalOcean Basic | US$24 for 2 vCPU, 4 GiB RAM and 80 GiB disk. About US$39 combined if adding entry-level managed PostgreSQL at US$15. | Self-hosted PostgreSQL uses the existing profile. Managed PostgreSQL supports pgvector and needs a separate private TLS connection configuration. Caddy handles HTTPS. | Direct fit on one VM, with an optional managed DB for less database maintenance. No platform sleep on the VM. [VM pricing](https://www.digitalocean.com/pricing/droplets) · [DB pricing](https://docs.digitalocean.com/products/databases/postgresql/details/pricing/) · [pgvector](https://docs.digitalocean.com/products/vector-databases/postgresql/how-to/enable-pgvector/) |
 | Oracle Cloud Always Free Ampere A1 | US$0 within Always Free limits. Published allowance equivalent to 2 OCPU and 12 GB, plus up to 200 GB eligible block storage. | Self-host PostgreSQL and pgvector, use Caddy HTTPS, and independently back up the volume. Validate ARM64 image builds. | Possible zero-cost option if capacity is available. Idle reclamation and ARM validation make it less predictable for scheduled demos. [Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) |
-| Render | US$0 for eligible free services. Free web compute has 512 MB. A durable private topology needs separate paid service and database quotes. | Managed HTTPS and PostgreSQL with pgvector. Free databases expire after 30 days. Free web services sleep when idle. | Suitable for a static portfolio page. A complete app deployment needs a platform-specific private networking and routing setup and more memory for the JVM. [Free limits](https://render.com/docs/free) · [Compute plans](https://render.com/docs/compute-plans) · [pgvector](https://render.com/docs/postgresql-extensions) |
+| Render | US$0 for eligible free services. Free web compute has 512 MB. A durable private topology needs separate paid service and database quotes. | Managed HTTPS and PostgreSQL with pgvector. Free databases expire after 30 days. Free web services sleep when idle. | Suitable for a static product page. A complete app deployment needs a platform-specific private networking and routing setup and more memory for the JVM. [Free limits](https://render.com/docs/free) · [Compute plans](https://render.com/docs/compute-plans) · [pgvector](https://render.com/docs/postgresql-extensions) |
 
-For a scheduled portfolio demonstration, choose the Hetzner VM if the region and final quote are acceptable. Start with a fresh synthetic database and keep hosted drafting disabled until the HTTPS and secret checks pass. The [deployment runbook](DEPLOYMENT_RUNBOOK.md) contains the exact Compose commands and production gates.
+A single Hetzner VM is a low-cost option for a small evaluation environment. Start with a fresh synthetic database and keep hosted drafting disabled until the HTTPS and secret checks pass. The [deployment runbook](DEPLOYMENT_RUNBOOK.md) contains the exact Compose commands and production gates.
 
 ## Verified evidence
 

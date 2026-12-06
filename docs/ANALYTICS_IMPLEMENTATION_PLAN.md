@@ -1,6 +1,6 @@
 # Analytics Dashboard implementation plan
 
-Approved scope covers workspace-specific enquiry, workflow, AI agent, approval, and timing analytics. Use real PostgreSQL records and the existing responsive AutoFlow AI workspace. This plan excludes delivery execution, settings, external AI calls, and cross-workspace reporting.
+The scope covers workspace-specific enquiry, workflow, AI agent, approval, and timing analytics. Use real PostgreSQL records and the existing responsive AutoFlow AI workspace. This plan excludes delivery execution, settings, external AI calls, and cross-workspace reporting.
 
 ## Architecture and API
 
