@@ -187,3 +187,5 @@ Pop-Location
 Classification, extraction and routing use deterministic rules in both drafting modes. The demo uses simulated local embeddings for reproducible retrieval. Live mode sends structured facts and retrieved evidence to Groq when drafting. The [workflow guide](docs/WORKFLOW_GUIDE.md) describes each step and its provider label.
 
 Current limitations include no enquiry deletion, public registration, password reset, reports export, external message delivery or refund execution. Uploaded PDFs require selectable text and simulated embeddings have limited paraphrase recall. The verified live demo covers one synthetic Billing scenario. See the [operations guide](docs/OPERATIONS_GUIDE.md) for the release gates.
+
+Demo : https://autoflow-ai-hnvn.onrender.com/
